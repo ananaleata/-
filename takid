@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تأكيد حضور الدعوة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #a49385;
+      font-family: 'Cairo', sans-serif;
+      padding: 16px 12px;
+      gap: 14px;
+    }
+
+    .card-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      background-color: #f4f1ee;
+    }
+
+    .card-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .confirm-overlay {
+      position: absolute;
+      top: 39%;
+      left: 16%;
+      right: 16%;
+      height: 24%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #1f1b18;
+      padding: 8px;
+    }
+
+    .confirm-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: clamp(18px, 4.6vw, 24px);
+      font-weight: 700;
+      line-height: 1.5;
+      color: #1f1b18;
+      margin-bottom: 6px;
+    }
+
+    .invite-number {
+      font-family: 'Amiri', serif;
+      font-size: clamp(34px, 8.5vw, 48px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #111111;
+      letter-spacing: 1px;
+    }
+
+    .error-msg {
+      font-size: 18px;
+      font-weight: 700;
+      color: #8b1e1e;
+    }
+
+    .save-btn {
+      background-color: #3d2e23;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .save-btn:hover {
+      background-color: #2b2018;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: #fffaf5;
+      text-align: center;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-wrapper">
+    <img
+      id="cardBgImg"
+      crossOrigin="anonymous"
+      src="https://drive.google.com/uc?export=view&id=1l-oFJKYKZ39v7CHg7R48jtT65l-WmRuQ"
+      alt="بطاقة دخول حنين وإبراهيم"
+      onerror="this.onerror=null; this.src='https://lh3.googleusercontent.com/d/1l-oFJKYKZ39v7CHg7R48jtT65l-WmRuQ';"
+    />
+
+    <div class="confirm-overlay" id="confirmBox">
+      <div class="confirm-title">تم تاكيد حضورك رقم الدعوه</div>
+      <div class="invite-number" id="inviteNum">1</div>
+    </div>
+  </div>
+
+  <button class="save-btn" id="saveCardBtn" type="button">حفظ البطاقة برقم الدعوة</button>
+  <div class="hint-text">يمكنك أيضاً الضغط المطوّل على البطاقة لحفظها في الصور</div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const rawNum = params.get("num") || params.get("id") || "1";
+    const num = parseInt(rawNum, 10);
+    const box = document.getElementById("confirmBox");
+    const numEl = document.getElementById("inviteNum");
+    const saveBtn = document.getElementById("saveCardBtn");
+    const bgImg = document.getElementById("cardBgImg");
+
+    const isValid = !isNaN(num) && num >= 1 && num <= 400;
+
+    if (isValid) {
+      numEl.textContent = num;
+      document.title = "تأكيد حضورك - رقم الدعوة " + num;
+    } else {
+      box.innerHTML = '<div class="error-msg">رقم الدعوة غير صحيح</div>';
+      saveBtn.style.display = "none";
+    }
+
+    saveBtn.addEventListener("click", () => {
+      if (!isValid) return;
+
+      try {
+        const canvas = document.createElement("canvas");
+        const w = bgImg.naturalWidth || 900;
+        const h = bgImg.naturalHeight || 1350;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(bgImg, 0, 0, w, h);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#1f1b18";
+        ctx.font = `700 ${Math.round(w * 0.048)}px 'Cairo', sans-serif`;
+        ctx.fillText("تم تاكيد حضورك رقم الدعوه", w * 0.5, h * 0.475);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = `700 ${Math.round(w * 0.085)}px 'Amiri', serif`;
+        ctx.fillText(String(num), w * 0.5, h * 0.535);
+
+        const link = document.createElement("a");
+        link.download = `دعوة-رقم-${num}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        alert("لحفظ البطاقة، اضغط مطوّلاً على الصورة وشاركها أو احفظها في جهازك.");
+      }
+    });
+  </script>
+</body>
+</html>
